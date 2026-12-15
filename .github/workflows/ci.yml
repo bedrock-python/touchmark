@@ -48,6 +48,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: true
 
       - name: gofmt
@@ -124,6 +125,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
+          check-latest: true
           cache: true
 
       # The race detector needs cgo; one OS is enough to catch races. The
@@ -169,6 +171,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: true
 
       - name: GitHub's schemas and REST descriptions
@@ -215,6 +218,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: true
 
       # Run outside the module's dependencies: go run with a version never
@@ -263,6 +267,7 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: true
 
       - name: scripts/validate.sh of the template
@@ -327,6 +332,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: true
 
       - name: The Action's step and the release scripts
@@ -477,6 +483,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: true
 
       # Every Fuzz* target in every package runs for 30 seconds. Go's fuzzer
@@ -586,6 +593,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: true
 
       - name: go test -run TestPropertyDistribute
@@ -616,6 +624,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: true
 
       - name: go test -run 'TestScale|TestPlanScopeScale'

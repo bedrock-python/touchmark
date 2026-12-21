@@ -7,7 +7,7 @@
 #        [--template DIR [--touchmark-image REF]] IMAGE|all
 #
 #   IMAGE       a Gitea or Forgejo image, told apart by its name:
-#               docker.gitea.com/gitea:28.1.0, codeberg.org/forgejo/forgejo:16.0.5, ...
+#               docker.gitea.com/gitea:28.1.0, codeberg.org/forgejo/forgejo:16.0.7, ...
 #   all         the five supported images, one after the other
 #   --keep      keep the forge, its network and an env file with the tokens
 #               for debugging, and publish the forge on a loopback port; the
@@ -79,7 +79,7 @@ readonly SUPPORTED_IMAGES=(
 	docker.gitea.com/gitea:1.27.3
 	docker.gitea.com/gitea:28.1.0
 	codeberg.org/forgejo/forgejo:15.0.9
-	codeberg.org/forgejo/forgejo:16.0.5
+	codeberg.org/forgejo/forgejo:16.0.7
 )
 readonly GO_IMAGE=${TOUCHMARK_E2E_GO_IMAGE:-golang:1.27}
 # Gitea's runner for --template (gitea.com/gitea/runner, formerly

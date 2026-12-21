@@ -41,7 +41,7 @@ ARG BINARY=source
 # source: compile touchmark for the target platform on the build platform,
 # with the flags .goreleaser.yaml uses (and -buildvcs=false: the build
 # context has no .git).
-FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.25@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS source
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.25@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS source
 ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=dev
@@ -66,7 +66,7 @@ COPY ${TARGETPLATFORM}/touchmark /out/touchmark
 
 FROM ${BINARY} AS binary
 
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 ARG VERSION=dev
 ARG COMMIT=
 ARG DATE=

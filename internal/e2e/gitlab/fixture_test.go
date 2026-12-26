@@ -621,9 +621,29 @@ func (fx *fixture) openMR(t testing.TB, repo platform.Repo, author account, o mr
 	if len(o.labels) > 0 {
 		body["labels"] = strings.Join(o.labels, ",")
 	}
-	var mr apiMR
-	fx.env.api(author).ok(t, http.MethodPost, fmt.Sprintf("/projects/%d/merge_requests", source), body, &mr)
-	return mr
+	return fx.env.createMR(t, author, source, body)
+}
+
+// createMR opens a merge request in the project id as as. For a moment
+// after a push GitLab may answer 400 "source_branch does not exist" for the
+// new branch (factPushThenCreate), so it asks again for up to a minute.
+func (e *liveEnv) createMR(t testing.TB, as account, id int64, in map[string]any) apiMR {
+	t.Helper()
+	path := fmt.Sprintf("/projects/%d/merge_requests", id)
+	deadline := time.Now().Add(time.Minute)
+	for {
+		resp := e.api(as).do(t, http.MethodPost, path, in)
+		if resp.Status/100 == 2 {
+			var mr apiMR
+			decode(t, "POST "+path, resp, &mr)
+			return mr
+		}
+		unseen := resp.Status == http.StatusBadRequest && strings.Contains(string(resp.Body), `"source_branch":["does not exist"]`)
+		if !unseen || time.Now().After(deadline) {
+			t.Fatalf("POST %s as %s: HTTP %d: %s", path, as.Login, resp.Status, e.snippet(resp.Body))
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
 }
 
 // fork returns the id of owner's fork of repo in owner's namespace, forking

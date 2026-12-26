@@ -116,10 +116,9 @@ func TestTemplate(t *testing.T) {
 			"version: 1\ndefaults:\n  packs: [agents]\ntargets:\n  - group: %s\n    packs: [python-service]\n", fx.ns))},
 	}
 	e.commitFiles(t, e.Person, hub.ID, "describe", "main", described, "Describe the hub")
-	var mr apiMR
-	e.api(e.Person).ok(t, http.MethodPost, fmt.Sprintf("/projects/%d/merge_requests", hub.ID), map[string]any{
+	mr := e.createMR(t, e.Person, hub.ID, map[string]any{
 		"source_branch": "describe", "target_branch": "main", "title": "Describe the hub", "target_project_id": hub.ID,
-	}, &mr)
+	})
 	// The first jobs pull the runner's helper image and the touchmark
 	// image.
 	mrJobs := e.pipelineJobsWithin(t, hub.ID, 15*time.Minute, func() (int64, bool) { return e.mrPipeline(t, hub.ID, mr.IID) })

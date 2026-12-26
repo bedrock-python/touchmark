@@ -97,11 +97,10 @@ func TestMigration(t *testing.T) {
 		// The old hub's commit: the hub's files, by the bot, without
 		// touchmark's trailers.
 		e.commitFiles(t, proto.account, p.ID, legacyBranch, "main", fileList(delivered), "chore: sync engineering assets")
-		var mr apiMR
-		e.api(proto.account).ok(t, http.MethodPost, fmt.Sprintf("/projects/%d/merge_requests", p.ID), map[string]any{
+		mr := e.createMR(t, proto.account, p.ID, map[string]any{
 			"source_branch": legacyBranch, "target_branch": "main", "title": "chore: sync engineering assets",
 			"description": multiGitterBody,
-		}, &mr)
+		})
 		if mr.IID != 1 || mr.Author.ID != proto.ID {
 			t.Fatalf("the old hub's merge request in %s: !%d by %s", name, mr.IID, mr.Author.Username)
 		}

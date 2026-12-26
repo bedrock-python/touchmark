@@ -875,11 +875,10 @@ func (s *scenario) forkMR(name string) {
 	}
 	s.e.commitFiles(s.t, s.e.Person, fork.ID, s.branch, start, fileList(map[string]string{"mine.md": "mine\n"}), "my own sync")
 	own := s.mr(name, 1)
-	var mr apiMR
-	person.ok(s.t, http.MethodPost, fmt.Sprintf("/projects/%d/merge_requests", fork.ID), map[string]any{
+	mr := s.e.createMR(s.t, s.e.Person, fork.ID, map[string]any{
 		"source_branch": s.branch, "target_branch": "main", "target_project_id": s.ids[name],
 		"title": own.Title, "description": own.Description,
-	}, &mr)
+	})
 	if mr.SourceProjectID == mr.TargetProjectID || mr.SourceBranch != s.branch {
 		s.t.Fatalf("the fork's merge request !%d: %s in project %d, target project %d", mr.IID, mr.SourceBranch, mr.SourceProjectID, mr.TargetProjectID)
 	}

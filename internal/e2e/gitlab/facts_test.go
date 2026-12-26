@@ -598,10 +598,9 @@ func factRevokedBot(t *testing.T, fx *fixture) {
 	p := fx.createProject(t, gid, "revoked", readme)
 	fx.env.waitAccess(t, p.ID, proto.account)
 	fx.env.commitFiles(t, proto.account, p.ID, legacyBranch, "main", []conformance.File{{Path: "AGENTS.md", Content: []byte("x\n")}}, "chore: sync")
-	var mr apiMR
-	fx.env.api(proto.account).ok(t, http.MethodPost, fmt.Sprintf("/projects/%d/merge_requests", p.ID), map[string]any{
+	mr := fx.env.createMR(t, proto.account, p.ID, map[string]any{
 		"source_branch": legacyBranch, "target_branch": "main", "title": "multi-gitter",
-	}, &mr)
+	})
 	fx.env.revokeGroupToken(t, gid, proto)
 	revoked := time.Now()
 	var seen []string

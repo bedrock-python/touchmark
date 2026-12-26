@@ -337,10 +337,9 @@ func setupPipeline(t *testing.T, fx *fixture, hub apiProject, rep setup.Report, 
 		fmt.Sprintf("writer:\n  environment:\n    name: %s\n    action: prepare\n  script:\n    - '%s doctor --hub .'\n", setup.Environment, bin)
 	e.commitFiles(t, e.Person, hub.ID, "configure", "main", files(rep.Writer, ci), "name the writer, add the pipeline")
 	repo := fx.repo(t, hub.ID)
-	var mr apiMR
-	e.api(e.Person).ok(t, http.MethodPost, fmt.Sprintf("/projects/%d/merge_requests", hub.ID), map[string]any{
+	mr := e.createMR(t, e.Person, hub.ID, map[string]any{
 		"source_branch": "configure", "target_branch": "main", "title": "configure the hub", "target_project_id": hub.ID,
-	}, &mr)
+	})
 	e.merge(t, e.Person, hub.ID, mr.IID)
 	head, ok := e.branchHead(t, hub.ID, repo.DefaultBranch)
 	if !ok {

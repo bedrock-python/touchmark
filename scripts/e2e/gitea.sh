@@ -396,9 +396,7 @@ start_template() {
 	tpl_image "$suffix"
 	tpl_loopback "$suffix" "$forge" "$net" "$PORT"
 
-	if ! docker image inspect "$RUNNER_IMAGE" >/dev/null 2>&1; then
-		docker pull -q "$RUNNER_IMAGE" >/dev/null
-	fi
+	pull_image "$RUNNER_IMAGE"
 	local token config
 	token=$(forge_cli actions generate-runner-token | tr -d '\r\n')
 	[ -n "$token" ] || die "gitea actions generate-runner-token printed no token"
@@ -541,12 +539,8 @@ run_image() {
 
 	suffix=$(rand_hex)
 	log "$image ($flavor): network touchmark-e2e-$suffix"
-	if ! docker image inspect "$image" >/dev/null 2>&1; then
-		docker pull -q "$image" >/dev/null
-	fi
-	if ! docker image inspect "$GO_IMAGE" >/dev/null 2>&1; then
-		docker pull -q "$GO_IMAGE" >/dev/null
-	fi
+	pull_image "$image"
+	pull_image "$GO_IMAGE"
 	net=touchmark-e2e-$suffix
 	docker network create "$net" >/dev/null
 	forge=touchmark-e2e-$suffix-forge

@@ -605,9 +605,7 @@ runner_image() {
 start_runner() {
 	local img
 	img=$(runner_image)
-	if ! docker image inspect "$img" >/dev/null 2>&1; then
-		docker pull -q "$img" >/dev/null
-	fi
+	pull_image "$img"
 	started_runner=1
 	docker run -d --name "$RUNNER" --network "container:$GITLAB" -v "$volume:/opt/touchmark:ro" "$img" >/dev/null
 	# The token reaches gitlab-runner register through the environment of
@@ -737,9 +735,7 @@ run_image() {
 
 	suffix=$(rand_hex 4)
 	for img in "$image" "$GO_IMAGE"; do
-		if ! docker image inspect "$img" >/dev/null 2>&1; then
-			docker pull -q "$img" >/dev/null
-		fi
+		pull_image "$img"
 	done
 	net=touchmark-e2e-$suffix
 	docker network create "$net" >/dev/null

@@ -28,6 +28,9 @@
 #       removes the registry, the forwarder and the image tags tpl_image
 #       made.
 #
+# It also holds pull_image IMAGE, which both scripts use for every image they
+# start themselves, with or without --template.
+#
 # The registry and the forwarder run in the Docker host's network namespace
 # (on Docker Desktop, its Linux VM's, not the desktop's), which other
 # containers of the machine share: the ports are taken for the run only.
@@ -45,6 +48,24 @@ tpl_image_ref=
 # tpl_source is the image under test: a reference from --touchmark-image,
 # or empty to build one from the working tree.
 tpl_source=${tpl_source:-}
+
+# pull_image IMAGE pulls the image unless the machine has it, in up to four
+# attempts: a registry that does not answer for a minute is not a failure of
+# the code under test.
+pull_image() {
+	local img=$1 delay
+	if docker image inspect "$img" >/dev/null 2>&1; then
+		return 0
+	fi
+	for delay in 10 20 40; do
+		if docker pull -q "$img" >/dev/null; then
+			return 0
+		fi
+		log "could not pull $img, next attempt in ${delay}s"
+		sleep "$delay"
+	done
+	docker pull -q "$img" >/dev/null || die "could not pull $img"
+}
 
 # tpl_wait_log CONTAINER TEXT SECONDS waits until the container's log holds
 # TEXT; it fails when the container stops or the time is up.
@@ -69,9 +90,7 @@ tpl_image() {
 	local suffix=$1 image port digest
 	if [ -n "$tpl_source" ]; then
 		image=$tpl_source
-		if ! docker image inspect "$image" >/dev/null 2>&1; then
-			docker pull -q "$image" >/dev/null || die "cannot pull $image"
-		fi
+		pull_image "$image"
 	else
 		image=touchmark-e2e-image:$suffix
 		log "building the touchmark image from $REPO (Dockerfile, BINARY=source)"
@@ -79,9 +98,7 @@ tpl_image() {
 		docker buildx build --load --quiet -t "$image" "$(host_path "$REPO")" >/dev/null ||
 			die "cannot build the touchmark image"
 	fi
-	if ! docker image inspect "$TPL_REGISTRY_IMAGE" >/dev/null 2>&1; then
-		docker pull -q "$TPL_REGISTRY_IMAGE" >/dev/null
-	fi
+	pull_image "$TPL_REGISTRY_IMAGE"
 	port=$((20000 + 0x$(rand_hex 2) % 10000))
 	tpl_registry=touchmark-e2e-$suffix-registry
 	docker run -d --name "$tpl_registry" --network host -e "REGISTRY_HTTP_ADDR=127.0.0.1:$port" \
@@ -115,9 +132,7 @@ tpl_loopback() {
 	local suffix=$1 container=$2 network=$3 port=$4 ip
 	ip=$(docker inspect -f "{{(index .NetworkSettings.Networks \"$network\").IPAddress}}" "$container")
 	[ -n "$ip" ] || die "$container has no address on $network"
-	if ! docker image inspect "$GO_IMAGE" >/dev/null 2>&1; then
-		docker pull -q "$GO_IMAGE" >/dev/null
-	fi
+	pull_image "$GO_IMAGE"
 	tpl_forwarder=touchmark-e2e-$suffix-loopback
 	docker run -d --name "$tpl_forwarder" --network host -v "$(host_path "$REPO"):/src:ro" -w /src \
 		-e GOTOOLCHAIN=local -e GOFLAGS=-mod=readonly -e CGO_ENABLED=0 "$GO_IMAGE" \
